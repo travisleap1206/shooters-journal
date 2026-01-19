@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shooter's Precision Log</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --border: #bdc3c7;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: var(--light);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+            flex: 1;
+            text-align: center;
+        }
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+
+        /* The Grid Table */
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px; 
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-size: 0.85em;
+        }
+        .row-header {
+            background-color: var(--light);
+            text-align: left;
+            font-weight: bold;
+            font-size: 0.85em;
+            width: 150px;
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+        input[type="number"] {
+            width: 100%;
+            min-width: 40px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-size: 16px;
+        }
+        input[type="number"]:focus {
+            background: #e8f0fe;
+            outline: none;
+        }
+
+        /* Journal Inputs */
+        .journal-entry {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: inherit;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        
+        .save-btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .save-btn:hover {
+            background-color: #219150;
+        }
+        .save-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Footer Info */
+        .week-selector {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="week-selector">
+        <h1>Shooter's Log</h1>
+        <input type="week" id="weekPicker">
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('log', event)">Weekly Grid</div>
+        <div class="tab" onclick="switchTab('journal', event)">Reflections</div>
+    </div>
+
+    <div id="log" class="content-section active">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="row-header">Activity</th>
+                        <th>Mon</th>
+                        <th>Tue</th>
+                        <th>Wed</th>
+                        <th>Thu</th>
+                        <th>Fri</th>
+                        <th>Sat</th>
+                        <th>Sun</th>
+                    </tr>
+                </thead>
+                <tbody id="gridBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="journal" class="content-section">
+        <h2>Daily Reflections</h2>
+        
+        <div class="journal-entry">
+            <label>Range / Performance</label>
+            <textarea id="reflection-range" placeholder="How did the live fire go?"></textarea>
+        </div>
+
+        <div class="journal-entry">
+            <label>Training Specifics</label>
+            <textarea id="reflection-training" placeholder="Notes on drills or physical prep..."></textarea>
+        </div>
+
+        <div class="journal-entry">
+            <label>Goal Alignment</label>
+            <textarea id="reflection-goals" placeholder="Did today move the needle toward your main goal?"></textarea>
+        </div>
+        
+        <div class="journal-entry">
+            <label>Problem / Solution</label>
+            <textarea id="reflection-problem" placeholder="Identify an issue and a fix..."></textarea>
+        </div>
+    </div>
+
+    <button class="save-btn" onclick="saveData()">Save Entry</button>
+</div>
+
+<script>
+    // Configuration of rows based on your image
+    const activities = [
+        "Physical Strength", "Physical Cardio", "Stretching Warmups",
+        "Balance Training", "Technique Training", "Simulator (SCATT)",
+        "Dry Firing", "Drills and Finals", "Mind Training",
+        "Visualization", "Breathing Exercises", "Competition"
+    ];
+
+    const days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+    // Initialize Grid
+    const gridBody = document.getElementById('gridBody');
+    
+    activities.forEach(activity => {
+        const tr = document.createElement('tr');
+        
+        // Header Column
+        const th = document.createElement('td');
+        th.className = 'row-header';
+        th.innerText = activity;
+        tr.appendChild(th);
+
+        // Day Columns
+        days.forEach(day => {
+            const td = document.createElement('td');
+            const input = document.createElement('input');
+            input.type = 'number';
+            // Create unique ID like: "DryFiring-mon"
+            input.id = `${activity.replace(/\s/g, '')}-${day}`; 
+            td.appendChild(input);
+            tr.appendChild(td);
+        });
+
+        gridBody.appendChild(tr);
+    });
+
+    // Set current week in picker
+    document.getElementById('weekPicker').valueAsDate = new Date();
+
+    // --- DATA SAVING LOGIC ---
+
+    function saveData() {
+        // 1. Save Grid Data
+        activities.forEach(activity => {
+            days.forEach(day => {
+                const id = `${activity.replace(/\s/g, '')}-${day}`;
+                const val = document.getElementById(id).value;
+                localStorage.setItem(id, val);
+            });
+        });
+
+        // 2. Save Reflections
+        localStorage.setItem('ref-range', document.getElementById('reflection-range').value);
+        localStorage.setItem('ref-training', document.getElementById('reflection-training').value);
+        localStorage.setItem('ref-goals', document.getElementById('reflection-goals').value);
+        localStorage.setItem('ref-problem', document.getElementById('reflection-problem').value);
+
+        alert("Data Saved! You can close the browser and come back later.");
+    }
+
+    function loadData() {
+        // 1. Load Grid Data
+        activities.forEach(activity => {
+            days.forEach(day => {
+                const id = `${activity.replace(/\s/g, '')}-${day}`;
+                const val = localStorage.getItem(id);
+                if(val) document.getElementById(id).value = val;
+            });
+        });
+
+        // 2. Load Reflections
+        if(localStorage.getItem('ref-range')) 
+            document.getElementById('reflection-range').value = localStorage.getItem('ref-range');
+        if(localStorage.getItem('ref-training')) 
+            document.getElementById('reflection-training').value = localStorage.getItem('ref-training');
+        if(localStorage.getItem('ref-goals')) 
+            document.getElementById('reflection-goals').value = localStorage.getItem('ref-goals');
+        if(localStorage.getItem('ref-problem')) 
+            document.getElementById('reflection-problem').value = localStorage.getItem('ref-problem');
+    }
+
+    // Tab Switching Logic
+    function switchTab(tabId, event) {
+        document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        if(event) event.target.classList.add('active');
+    }
+
+    // Load data when page opens
+    window.onload = loadData;
+
+</script>
+
+</body>
+</html>
